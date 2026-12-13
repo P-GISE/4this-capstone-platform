@@ -1,5 +1,14 @@
 # 4this 새 환경 배포
 
+## 운영 자동 배포 확인 — 2026-12-13
+
+`main`의 첫 push CI가 성공하면 `Fourthis verified event deploy`가 해당 SHA와 실행 ID를 다시 검증하고 앱 이미지를 반영한다. [배포 실행 44240913649](https://github.com/P-GISE/4this-capstone-platform/actions/runs/44240913649)에서 반영한 `b4c4944`는 운영 영수증의 CI 실행 `44240619359` 및 이미지 `15096307e6c3`와 일치했다. 기존 폴링 타이머는 중지 상태다. 별도 이미지 보존 타이머는 계속 동작한다.
+
+1. 서버에 여유 디스크가 6 GiB 이상인지 확인하고, 다른 앱 배포가 끝난 뒤 진행한다.
+2. CI와 자동 배포가 같은 SHA를 가리키는지 확인한다. 배포 영수증의 실행 ID는 빌드 CI의 ID이며 배포 작업의 ID와 구분한다.
+3. 앱 이미지와 영수증의 이미지 ID, 로컬 `/health`, MariaDB의 상태를 확인한다. 이전 이미지를 보존하고 DB 볼륨을 그대로 유지한다.
+4. 실패했다면 진행 중인 배포와 복구 표시를 대조한다. 상태 확인 전 재실행하거나 실패 표시를 삭제하지 않는다.
+
 2026-10-24. 기존 학교/GitLab DB와 SMTP·AI 키를 사용하지 않는 신규 데이터 환경이다. 실제 서버 설치와 공개 DNS는 아직 수행하지 않았다.
 
 ## 경계
@@ -40,7 +49,7 @@ CI는 새 `fourthis_schema_test` MariaDB에서 합성 데이터로 검증하고,
 
 `poll-main.py`는 기존 서버 ubuntu GitHub 인증으로 main의 동일 SHA, push 이벤트, 성공 CI를 확인하고 해당 이름의 이미지 artifact를 받는다. 다운로드 뒤 main이 바뀌면 중단한다. `deploy-app.sh`는 hash·OCI revision·현재 이미지/state 일치와 compose/schema 동일성을 확인하고 앱만 `--no-deps`로 교체한다. DB·네트워크·터널은 갱신하지 않는다.
 
-서버의 root 소유 trusted copy로 poller·app deploy 스크립트를 설치해야 한다. artifact에 담긴 배포 코드를 실행하지 않는다. `.env`·state는 root 0600, 배포기 디렉터리는 root 0750, systemd unit/timer는 root 0644다. 최초 `deployed.sha`는 실제 실행 이미지 commit과 일치시킨다. timer 설치·활성화 및 통합 경로 검증은 아직 수행하지 않았다.
+서버의 root 소유 trusted copy로 poller·app deploy 스크립트를 설치해야 한다. artifact에 담긴 배포 코드를 실행하지 않는다. `.env`·state는 root 0600, 배포기 디렉터리는 root 0750, systemd unit/timer는 root 0644다. 최초 `deployed.sha`는 실제 실행 이미지 commit과 일치시킨다. 기존 폴링 타이머의 설치 설명은 복구용이다. 이벤트 자동 배포와 동시에 활성화하지 않는다.
 
 일반 앱 소스 변경은 자동 배포 대상이다. `.github/`, `scripts/`, `docker/`, `database/`, Dockerfile, Compose, pom.xml, Docker ignore 변경과 비교 범위가 300파일 이상인 경우는 `deployment_definition_review_required`로 멈춘다. 검토 후 새 trusted 배포 정의 및 실제 이미지·state를 함께 갱신하는 수동 배포가 필요하다. 이 경계를 자동 우회하는 승인 파일은 제공하지 않는다.
 
