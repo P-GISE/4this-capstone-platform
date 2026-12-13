@@ -49,7 +49,7 @@ CI는 새 `fourthis_schema_test` MariaDB에서 합성 데이터로 검증하고,
 
 `poll-main.py`는 기존 서버 ubuntu GitHub 인증으로 main의 동일 SHA, push 이벤트, 성공 CI를 확인하고 해당 이름의 이미지 artifact를 받는다. 다운로드 뒤 main이 바뀌면 중단한다. `deploy-app.sh`는 hash·OCI revision·현재 이미지/state 일치와 compose/schema 동일성을 확인하고 앱만 `--no-deps`로 교체한다. DB·네트워크·터널은 갱신하지 않는다.
 
-서버의 root 소유 trusted copy로 poller·app deploy 스크립트를 설치해야 한다. artifact에 담긴 배포 코드를 실행하지 않는다. `.env`·state는 root 0600, 배포기 디렉터리는 root 0750, systemd unit/timer는 root 0644다. 최초 `deployed.sha`는 실제 실행 이미지 commit과 일치시킨다. timer 설치·활성화 및 통합 경로 검증은 아직 수행하지 않았다.
+서버의 root 소유 trusted copy로 poller·app deploy 스크립트를 설치해야 한다. artifact에 담긴 배포 코드를 실행하지 않는다. `.env`·state는 root 0600, 배포기 디렉터리는 root 0750, systemd unit/timer는 root 0644다. 최초 `deployed.sha`는 실제 실행 이미지 commit과 일치시킨다. 기존 폴링 타이머의 설치 설명은 복구용이다. 이벤트 자동 배포와 동시에 활성화하지 않는다.
 
 일반 앱 소스 변경은 자동 배포 대상이다. `.github/`, `scripts/`, `docker/`, `database/`, Dockerfile, Compose, pom.xml, Docker ignore 변경과 비교 범위가 300파일 이상인 경우는 `deployment_definition_review_required`로 멈춘다. 검토 후 새 trusted 배포 정의 및 실제 이미지·state를 함께 갱신하는 수동 배포가 필요하다. 이 경계를 자동 우회하는 승인 파일은 제공하지 않는다.
 
