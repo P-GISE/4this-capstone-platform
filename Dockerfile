@@ -1,11 +1,11 @@
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.0-eclipse-temurin-27 AS build
 WORKDIR /src
 COPY pom.xml ./
 COPY src ./src
 COPY database ./database
 RUN mvn -B -ntp clean package
 
-FROM tomcat:11.0.27-jdk21-temurin-noble@sha256:6e0d99d18e38a23a95574a67bd7849d46844b649c9b5238d91a3d0a3bf5f489a
+FROM tomcat:11.0.29-jdk21-temurin-noble@sha256:ad23e0c6dc88520e09932878ef99a06ddb43915380ef905a1d9e8ec208dec643
 RUN useradd --system --uid 10001 --create-home app \
     && mkdir -p /app/uploads \
     && chown -R app:app /app /usr/local/tomcat \
