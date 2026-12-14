@@ -450,9 +450,14 @@
 
                 <!-- 페이지네이션 -->
                 <div class="pagination">
+                    <c:url var="noticeFilters" value="/notice/list">
+                        <c:param name="tab" value="${tab}"/>
+                        <c:param name="category" value="${param.category}"/>
+                        <c:param name="search" value="${param.search}"/>
+                    </c:url>
                     <c:if test="${currentPage > 1}">
-                        <a href="?page=1&tab=${tab}&category=${param.category}&search=${param.search}" class="page-btn">«</a>
-                        <a href="?page=${currentPage - 1}&tab=${tab}&category=${param.category}&search=${param.search}" class="page-btn">‹</a>
+                        <a href="<c:out value='${noticeFilters}'/>&amp;page=1" class="page-btn">«</a>
+                        <a href="<c:out value='${noticeFilters}'/>&amp;page=${currentPage - 1}" class="page-btn">‹</a>
                     </c:if>
                     
                     <c:forEach begin="1" end="${totalPages}" var="i">
@@ -461,14 +466,14 @@
                                 <span class="page-btn active">${i}</span>
                             </c:when>
                             <c:otherwise>
-                                <a href="?page=${i}&tab=${tab}&category=${param.category}&search=${param.search}" class="page-btn">${i}</a>
+                                <a href="<c:out value='${noticeFilters}'/>&amp;page=${i}" class="page-btn">${i}</a>
                             </c:otherwise>
                         </c:choose>
                     </c:forEach>
                     
                     <c:if test="${currentPage < totalPages}">
-                        <a href="?page=${currentPage + 1}&tab=${tab}&category=${param.category}&search=${param.search}" class="page-btn">›</a>
-                        <a href="?page=${totalPages}&tab=${tab}&category=${param.category}&search=${param.search}" class="page-btn">»</a>
+                        <a href="<c:out value='${noticeFilters}'/>&amp;page=${currentPage + 1}" class="page-btn">›</a>
+                        <a href="<c:out value='${noticeFilters}'/>&amp;page=${totalPages}" class="page-btn">»</a>
                     </c:if>
                 </div>
             </div>
